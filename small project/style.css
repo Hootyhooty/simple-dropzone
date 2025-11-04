@@ -1,0 +1,165 @@
+:root {
+  --primary: #cfef9b;
+  --primary-hover: #b8e730;
+  --secondary: #fef1f1;
+  --secondary-bg: #fefefe;
+  --gray: #e5e5e5;
+  --border: #e0e0e0;
+  --dropzone-border: #d4d4d4;
+  --headline: #ffffff;
+  --text: #888a8c;
+  --primary-text: #ffffff;
+  --dropzone-over: #b8e73020;
+  --bg: #f8f9fa; /* Assumed for body background if not defined */
+  --dropzone-bg: #ffffff; /* Assumed white background for dropzone */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Work Sans', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background: var(--bg);
+}
+
+.dropzone-box {
+  min-width: 25rem;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 36rem;
+  color: var(--text);
+  background: var(--dropzone-bg);
+}
+
+.dropzone-area {
+  padding: 1rem;
+  margin-top: 1.5rem;
+  display: flex;
+  height: 10rem;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  border: 2px dashed var(--dropzone-border);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dropzone-area:hover {
+  border-color: var(--primary);
+}
+
+.dropzone-area.file-info {
+  font-size: 1rem;
+  color: var(--primary-text);
+}
+
+.dropzone-area .file-info ul {
+  list-style: none;
+  display: flex;
+  gap: 0.5rem;
+  flex-direction: column;
+}
+
+.dropzone-area .file-info ul li {
+  text-align: left;
+}
+
+.progress-container {
+  margin-top: 1rem;
+  display: none; /* Hidden by default */
+}
+
+.progress-bar {
+  width: 100%;
+  height: 0.5rem;
+  background: var(--gray);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  margin-top: 0.5rem;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.dropzone-description {
+  margin-top: 1rem;
+}
+
+.dropzone-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+  gap: 1rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 12rem;
+}
+
+.dropzone-actions button[type="reset"] {
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--primary-text);
+  cursor: pointer;
+  border: 1px solid var(--dropzone-border);
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+.dropzone-actions button[type="reset"]:hover {
+  text-decoration: underline;
+}
+
+.dropzone-actions button[type="submit"] {
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: var(--primary-text);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dropzone-actions button[type="submit"]:hover {
+  background: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.dropzone-actions button[type="submit"]:disabled {
+  background: var(--gray);
+  cursor: not-allowed;
+}
+
+.dropzone-area:hover {
+  background: var(--dropzone-over);
+}
+
+.file-upload-icon svg {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.5rem;
+  stroke: var(--headline);
+}
+
+.dropzone-area:hover .file-upload-icon svg {
+  background: var(--dropzone-over);
+}

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Upload Demo</title>
+  <style>
+    :root {
+      --primary: #cfef9b;
+      --primary-hover: #b8e730;
+      --secondary: #fef1f1;
+      --secondary-bg: #fefefe;
+      --gray: #e5e5e5;
+      --border: #e0e0e0;
+      --dropzone-border: #d4d4d4;
+      --headline: #ffffff;
+      --text: #888a8c;
+      --primary-text: #ffffff;
+      --dropzone-over: #b8e73020;
+      --bg: #f8f9fa; /* Assumed for body background if not defined */
+      --dropzone-bg: #ffffff; /* Assumed white background for dropzone */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Work Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      background: var(--bg);
+    }
+
+    .dropzone-box {
+      min-width: 25rem;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 36rem;
+      color: var(--text);
+      background: var(--dropzone-bg);
+    }
+
+    .dropzone-area {
+      padding: 1rem;
+      margin-top: 1.5rem;
+      display: flex;
+      height: 10rem;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      border: 2px dashed var(--dropzone-border);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dropzone-area:hover {
+      border-color: var(--primary);
+    }
+
+    .dropzone-area.file-info {
+      font-size: 1rem;
+      color: var(--primary-text);
+    }
+
+    .dropzone-area .file-info ul {
+      list-style: none;
+      display: flex;
+      gap: 0.5rem;
+      flex-direction: column;
+    }
+
+    .dropzone-area .file-info ul li {
+      text-align: left;
+    }
+
+    .progress-container {
+      margin-top: 1rem;
+      display: none; /* Hidden by default */
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 0.5rem;
+      background: var(--gray);
+      border-radius: 0.25rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      display: block;
+      text-align: center;
+      margin-top: 0.5rem;
+      color: var(--text);
+      font-size: 0.875rem;
+    }
+
+    .dropzone-description {
+      margin-top: 1rem;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 12rem;
+    }
+
+    .dropzone-actions button[type="reset"] {
+      border-radius: 0.5rem;
+      padding: 0.5rem 1rem;
+      color: var(--primary-text);
+      cursor: pointer;
+      border: 1px solid var(--dropzone-border);
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+
+    .dropzone-actions button[type="reset"]:hover {
+      text-decoration: underline;
+    }
+
+    .dropzone-actions button[type="submit"] {
+      border-radius: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--primary);
+      color: var(--primary-text);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dropzone-actions button[type="submit"]:hover {
+      background: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    .dropzone-actions button[type="submit"]:disabled {
+      background: var(--gray);
+      cursor: not-allowed;
+    }
+
+    .dropzone-area:hover {
+      background: var(--dropzone-over);
+    }
+
+    .file-upload-icon svg {
+      width: 3rem;
+      height: 3rem;
+      margin-bottom: 0.5rem;
+      stroke: var(--headline);
+    }
+
+    .dropzone-area:hover .file-upload-icon svg {
+      background: var(--dropzone-over);
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 1rem 0;
+      color: var(--text);
+    }
+
+    .dropzone-description span {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .dropzone-help {
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <form class="dropzone-box">
+    <h2>Upload Your Box</h2>
+    <p>Click to upload or drag and drop</p>
+    <div class="dropzone-area">
+      <div class="file-upload-icon">
+        <!-- SVG icon here (e.g., upload arrow) -->
+      </div>
+      <input type="file" required
+             id="upload-file" name="uploaded-file"
+             accept="image/*">
+      <p class="file-info">No Image Selected</p>
+    </div>
+    <div class="progress-container" id="progress-container">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="progress-text" id="progress-text">0%</span>
+    </div>
+    <div class="dropzone-description">
+      <span>Supported formats: JPG, PNG, ...</span>
+      <span>Max file size: 25MB</span>
+    </div>
+    <div class="dropzone-actions">
+      <div class="dropzone-help">
+        <!-- SVG icon here --> Help Center
+      </div>
+      <button type="reset">Cancel</button>
+      <button id="submit-button" type="submit">Save</button>
+    </div>
+  </form>
+
+  <script>
+    let filesArr = [];
+
+    const fileLimit = 25000000;
+    const dropzoneElement = document.querySelector('.dropzone-area');
+    const inputElement = document.getElementById('upload-file');
+    const dropzoneBox = document.querySelector('.dropzone-box');
+    const progressContainer = document.getElementById('progress-container');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    const submitButton = document.getElementById('submit-button');
+
+    const alertFileSize = (files) => {
+      const totalSize = files.reduce((acc, file) => acc + file.size, 0);
+      if (totalSize > fileLimit) {
+        alert('File is over 25MB');
+        return true;
+      }
+      return false;
+    };
+
+    const updateDropzoneFileList = (dropzoneElement, files) => {
+      const fileMessage = dropzoneElement.querySelector('.file-info');
+      const filesString = files.reduce((acc, file) => {
+        return acc + `<li class="file-name">${file.name}, ${file.size}</li>`;
+      }, '');
+      fileMessage.innerHTML = `<ul>${filesString}</ul>`;
+    };
+
+    const updateProgress = (percent) => {
+      progressFill.style.width = percent + '%';
+      progressText.textContent = percent + '%';
+    };
+
+    const simulateUpload = (files) => {
+      return new Promise((resolve) => {
+        let percent = 0;
+        const interval = setInterval(() => {
+          percent += Math.random() * 10; // Simulate variable progress
+          if (percent >= 100) {
+            percent = 100;
+            clearInterval(interval);
+            resolve();
+          }
+          updateProgress(Math.floor(percent));
+        }, 200); // Update every 200ms for smooth animation
+      });
+    };
+
+    // Real upload example (uncomment and replace simulation for actual use)
+    // const uploadFiles = async (files) => {
+    //   const formData = new FormData();
+    //   files.forEach(file => formData.append('files', file));
+    //
+    //   return fetch('/upload-endpoint', {
+    //     method: 'POST',
+    //     body: formData
+    //   }).then(response => {
+    //     if (!response.ok) throw new Error('Upload failed');
+    //     return response.json();
+    //   });
+    // };
+
+    inputElement.addEventListener('change', (e) => {
+      let files = Array.from(e.target.files);
+      const totalSize = files.reduce((acc, file) => acc + file.size, 0);
+      if (totalSize > fileLimit) {
+        alert('Files are over 25MB!');
+        return;
+      }
+      if (files.length) {
+        updateDropzoneFileList(dropzoneElement, files);
+      }
+    });
+
+    dropzoneElement.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzoneElement.classList.add('dropzone-over');
+    });
+
+    ['dragenter', 'dragover'].forEach(type => {
+      dropzoneElement.addEventListener(type, (e) => {
+        e.preventDefault();
+        dropzoneElement.classList.add('dropzone-over');
+      });
+    });
+
+    dropzoneElement.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dropzoneElement.classList.remove('dropzone-over');
+    });
+
+    dropzoneElement.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const files = e.dataTransfer.files;
+      const totalSize = Array.from(files).reduce((acc, file) => acc + file.size, 0);
+      if (totalSize > fileLimit) {
+        alert('Files are over 25MB!');
+        dropzoneElement.classList.remove('dropzone-over');
+        return;
+      }
+      if (files.length) {
+        filesArr = files;
+        inputElement.files = files;
+        updateDropzoneFileList(dropzoneElement, files);
+      }
+      dropzoneElement.classList.remove('dropzone-over');
+    });
+
+    dropzoneBox.addEventListener('reset', (e) => {
+      const fileMessage = dropzoneElement.querySelector('.file-info');
+      fileMessage.innerHTML = 'No Files Selected';
+      progressContainer.style.display = 'none';
+      submitButton.disabled = false;
+      updateProgress(0);
+    });
+
+    dropzoneBox.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const myFile = document.getElementById('upload-file');
+      const files = Array.from(myFile.files);
+      const totalSize = files.reduce((acc, file) => acc + file.size, 0);
+      if (totalSize > fileLimit) {
+        alert('Files are over 25MB!');
+        return;
+      }
+      if (files.length === 0) {
+        alert('Please select files first!');
+        return;
+      }
+
+      // Show progress and disable submit
+      progressContainer.style.display = 'block';
+      submitButton.disabled = true;
+      updateProgress(0);
+
+      try {
+        // Simulate upload (replace with real upload for production)
+        await simulateUpload(files);
+        
+        console.log('Files uploaded successfully: ', files);
+        alert('Upload complete!');
+        
+        // Reset form after success
+        dropzoneBox.reset();
+        progressContainer.style.display = 'none';
+        submitButton.disabled = false;
+      } catch (error) {
+        console.error('Upload failed:', error);
+        alert('Upload failed!');
+        progressContainer.style.display = 'none';
+        submitButton.disabled = false;
+        updateProgress(0);
+      }
+    });
+  </script>
+</body>
+</html>
